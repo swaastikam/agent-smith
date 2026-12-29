@@ -1,0 +1,16 @@
+{
+  "model": "gpt-4o",
+  "instructions": "You are a helpful assistant.",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "What is the weather in Boston?"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_weather_001",
+      "output": "72F and sunny"
+    }
+  ]
+}

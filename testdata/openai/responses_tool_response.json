@@ -1,0 +1,15 @@
+{
+  "id": "resp_fixture",
+  "object": "response",
+  "created_at": 0,
+  "status": "completed",
+  "model": "gpt-4o",
+  "output": [
+    {
+      "type": "function_call",
+      "call_id": "call_weather_001",
+      "name": "get_weather",
+      "arguments": "{\"location\":\"Boston\"}"
+    }
+  ]
+}

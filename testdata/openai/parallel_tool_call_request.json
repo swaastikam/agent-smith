@@ -1,0 +1,38 @@
+{
+  "model": "gpt-4o",
+  "messages": [
+    {
+      "role": "user",
+      "content": "What's the weather in Boston and the time in New York?"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_weather",
+        "description": "Get weather",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "location": { "type": "string" }
+          }
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_time",
+        "description": "Get time",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "timezone": { "type": "string" }
+          }
+        }
+      }
+    }
+  ],
+  "parallel_tool_calls": true
+}
