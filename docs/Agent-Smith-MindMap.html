@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Agent-Smith · Architecture Workflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=Manrope:wght@300..800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+<style>
+  :root {
+    --orange: #F47920;
+    --yellow: #FFC425;
+    --red:    #E8192C;
+    --gray:   #58595B;
+    --ink:        #1B1B1F;
+    --ink-soft:   #3a3a3f;
+    --paper:      #FAF6EF;
+    --paper-2:    #F2EDE2;
+    --line:       #E2DACC;
+    --white:      #FFFFFF;
+    --orange-tint: #FDEBD9;
+    --yellow-tint: #FFF4CC;
+    --green:       #2F8F5B;
+    --green-tint:  #E1F0E6;
+    --blue-tint:   #E8F0FE;
+    --purple-tint: #F3E8FF;
+    --radius: 14px;
+    --transition: 320ms cubic-bezier(.2,.7,.2,1);
+    --shadow-1: 0 1px 2px rgba(27,27,31,.04), 0 4px 14px rgba(27,27,31,.06);
+    --shadow-2: 0 1px 3px rgba(27,27,31,.06), 0 12px 28px rgba(27,27,31,.10);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Manrope', system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    background-image:
+      radial-gradient(1200px 800px at 90% -5%, #FFE9CC 0%, transparent 60%),
+      radial-gradient(900px 700px at -5% 30%, #FFF4CC 0%, transparent 55%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+    opacity: .55; z-index: 0; mix-blend-mode: multiply;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; }
+
+  /* NAV */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(250,246,239,0.82);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    max-width: 1320px; margin: 0 auto;
+    padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--orange), var(--yellow));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fraunces', serif; font-weight: 600; font-size: 13px; color: var(--white);
+  }
+  .brand-text { font-family: 'Fraunces', serif; font-weight: 500; font-size: 22px; }
+  .brand-text em { font-style: italic; color: var(--orange); }
+  .nav-actions { display: flex; gap: 10px; }
+  .btn {
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    padding: 10px 18px; border-radius: 999px; cursor: pointer;
+    transition: all var(--transition); border: none;
+  }
+  .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn-ghost:hover { background: var(--white); }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover { background: var(--orange); transform: translateY(-1px); }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  /* HERO */
+  .hero { padding: 48px 32px 24px; }
+  .hero-eyebrow { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .hero-eyebrow .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--orange); box-shadow: 0 0 0 4px var(--orange-tint);
+  }
+  .hero-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(32px, 4.5vw, 52px);
+    font-weight: 400; letter-spacing: -0.02em; line-height: 1.08;
+    margin: 0 0 12px;
+  }
+  .hero-title em { font-style: italic; color: var(--orange); }
+  .hero-lede { font-size: 16px; color: var(--ink-soft); max-width: 640px; margin: 0; }
+
+  /* 5-STEP FLOW STRIP (nigo style) */
+  .flow-map { padding: 0 32px 28px; }
+  .flow-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 36px 40px;
+    box-shadow: var(--shadow-1);
+    position: relative; overflow: hidden;
+  }
+  .flow-card::before {
+    content: ""; position: absolute; top: 0; right: 0;
+    width: 260px; height: 260px;
+    background: radial-gradient(circle, var(--yellow-tint) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .flow-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 28px; position: relative;
+  }
+  .flow-header h2 {
+    font-family: 'Fraunces', serif; font-size: 28px; font-weight: 400;
+    margin: 6px 0 0; letter-spacing: -0.02em;
+  }
+  .flow-header h2 em { font-style: italic; color: var(--orange); }
+  .gradient-rule {
+    height: 2px; background: linear-gradient(90deg, var(--orange), var(--yellow), var(--red));
+    border: none; width: 72px; border-radius: 2px;
+  }
+
+  .flow-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    position: relative;
+  }
+  @media (max-width: 900px) { .flow-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .flow-grid { grid-template-columns: 1fr; } }
+
+  .flow-step {
+    padding: 18px 20px;
+    border-left: 1px solid var(--line);
+    position: relative;
+  }
+  .flow-step:first-child { border-left: none; padding-left: 0; }
+  .flow-step .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--gray); margin-bottom: 6px;
+  }
+  .flow-step .title {
+    font-family: 'Fraunces', serif;
+    font-size: 20px; font-weight: 500; line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  .flow-step ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .flow-step li {
+    font-size: 12.5px; color: var(--ink-soft);
+    padding-left: 14px; position: relative;
+  }
+  .flow-step li::before {
+    content: ""; position: absolute; left: 0; top: 9px;
+    width: 6px; height: 1px; background: var(--orange);
+  }
+
+  /* DIAGRAM SECTION */
+  .diagram-section { padding: 0 32px 40px; }
+  .diagram-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 32px 28px 24px;
+    box-shadow: var(--shadow-2);
+  }
+  .diagram-tabs {
+    display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .tab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; padding: 9px 16px;
+    border-radius: 999px; border: 1px solid var(--line);
+    background: var(--white); cursor: pointer;
+    color: var(--ink-soft); transition: all var(--transition);
+  }
+  .tab:hover { border-color: var(--ink); color: var(--ink); }
+  .tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  .diagram-panel { display: none; }
+  .diagram-panel.active { display: block; }
+
+  .diagram-frame {
+    background: #FDFBF7;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px 16px;
+    overflow: auto;
+  }
+  .diagram-frame svg { max-width: 100%; height: auto !important; display: block; margin: 0 auto; }
+  .mermaid-src { display: none; }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    margin-top: 18px; padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--ink-soft);
+  }
+  .legend-swatch {
+    width: 14px; height: 14px; border-radius: 4px;
+    border: 1px solid rgba(0,0,0,.08);
+  }
+
+  .callout {
+    margin-top: 20px;
+    background: var(--orange-tint);
+    border-left: 3px solid var(--orange);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 13.5px; color: var(--ink-soft); line-height: 1.55;
+  }
+  .callout strong { color: var(--ink); }
+  .callout code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; background: var(--white);
+    border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px;
+  }
+
+  footer {
+    padding: 24px 32px 40px;
+    border-top: 1px solid var(--line);
+    font-size: 13px; color: var(--gray);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+
+  .render-error {
+    color: var(--red); font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; padding: 16px; background: #FBDADD; border-radius: 8px;
+  }
+
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--ink); color: var(--paper);
+    padding: 12px 20px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+    opacity: 0; transform: translateY(8px);
+    transition: all .2s; pointer-events: none; z-index: 100;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-mark">AS</span>
+        <span class="brand-text">agent<em>-smith</em></span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-ghost" onclick="downloadSVG()">Download SVG</button>
+        <button class="btn btn-primary" onclick="downloadPNG()">Download PNG</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow">
+      <span class="dot"></span>
+      <span class="eyebrow">How a request flows</span>
+    </div>
+    <h1 class="hero-title">One path in, <em>one provider</em> out</h1>
+    <p class="hero-lede">
+      Your app talks OpenAI-shaped JSON to Agent-Smith. The gateway picks a tenant route,
+      calls the right provider, and returns JSON or a live SSE stream.
+    </p>
+  </section>
+
+  <!-- READABLE 5-STEP SUMMARY (no diagram needed) -->
+  <section class="flow-map">
+    <div class="flow-card">
+      <div class="flow-header">
+        <div>
+          <span class="eyebrow">At a glance</span>
+          <h2>Five steps, <em>left to right</em></h2>
+        </div>
+        <hr class="gradient-rule" />
+      </div>
+      <div class="flow-grid">
+        <div class="flow-step">
+          <div class="num">01</div>
+          <div class="title">Client</div>
+          <ul>
+            <li>POST /v1/chat/completions</li>
+            <li>Header: X-Tenant-ID</li>
+            <li>Optional: X-Gateway-Route</li>
+            <li>stream: true for SSE</li>
+          </ul>
+        </div>
+        <div class="flow-step">
+          <div class="num">02</div>
+          <div class="title">Edge</div>
+          <ul>
+            <li>RequestID assigned</li>
+            <li>TenantAuth (403 if bad)</li>
+            <li>RouteResolution</li>
+            <li>Sets X-Gateway-Route</li>
+          </ul>
+        </div>
+        <div class="flow-step">
+          <div class="num">03</div>
+          <div class="title">Handler</div>
+          <ul>
+            <li>Validate JSON body</li>
+            <li>audit: request_started</li>
+            <li>Map to internal envelope</li>
+            <li>Reject stream + tools</li>
+          </ul>
+        </div>
+        <div class="flow-step">
+          <div class="num">04</div>
+          <div class="title">Gateway</div>
+          <ul>
+            <li>Merge params + route</li>
+            <li>Attach API keys</li>
+            <li>Complete or CompleteStream</li>
+            <li>audit: provider_request_started</li>
+          </ul>
+        </div>
+        <div class="flow-step">
+          <div class="num">05</div>
+          <div class="title">Provider</div>
+          <ul>
+            <li>openai / anthropic / azure</li>
+            <li>httpx.Do or DoStream</li>
+            <li>Raw response passthrough</li>
+            <li>audit: usage_reconciled</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DETAILED WORKFLOW DIAGRAMS -->
+  <section class="diagram-section">
+    <div class="diagram-card">
+      <div class="diagram-tabs">
+        <button class="tab active" data-panel="main">Main workflow</button>
+        <button class="tab" data-panel="stream">Streaming branch</button>
+        <button class="tab" data-panel="boot">Startup wiring</button>
+      </div>
+
+      <!-- MAIN: non-streaming default path -->
+      <div class="diagram-panel active" id="panel-main">
+        <div class="diagram-frame">
+          <div class="mermaid-src" id="src-main">
+flowchart TB
+    CLIENT(["CLIENT\nPOST /v1/chat/completions\nX-Tenant-ID · X-Gateway-Route"])
+
+    subgraph EDGE["STEP 2 — Edge middleware"]
+        direction LR
+        E1["RequestID"]
+        E2["TenantAuth"]
+        E3["RouteResolution"]
+        E1 --> E2 --> E3
+    end
+
+    subgraph HANDLER["STEP 3 — Handler"]
+        H1["Parse + validate JSON"]
+        H2["audit · request_started"]
+        H3["Map to normalized request"]
+        H1 --> H2 --> H3
+    end
+
+    FORK{"stream: true?"}
+
+    subgraph JSONPATH["STEP 4–5 — JSON path"]
+        direction TB
+        G1["gateway.Complete"]
+        G2["ValidateAndMerge params"]
+        G3["provider.Complete"]
+        G4["httpx.Do → upstream"]
+        G5(["JSON 200\nmodel + usage"])
+        G1 --> G2 --> G3 --> G4 --> G5
+    end
+
+    TOOLS{"tools in request?"}
+    STUB["Gateway tool stub\nno provider call"]
+    STUBOUT(["JSON 200\ntool_calls"])
+
+    CLIENT --> EDGE --> HANDLER --> FORK
+    FORK -->|"no"| TOOLS
+    TOOLS -->|"yes"| STUB --> STUBOUT
+    TOOLS -->|"no"| G1
+
+    FORK -->|"yes"| STREAMLINK["see Streaming tab"]
+
+    G5 --> AUDIT1["audit · request_completed"]
+    G5 --> AUDIT2["audit · usage_reconciled"]
+
+    style CLIENT fill:#FDEBD9,stroke:#F47920,stroke-width:2px,color:#1B1B1F
+    style G5 fill:#E1F0E6,stroke:#2F8F5B,stroke-width:2px,color:#1B1B1F
+    style STUBOUT fill:#E1F0E6,stroke:#2F8F5B,stroke-width:2px,color:#1B1B1F
+    style EDGE fill:#FFF4CC,stroke:#FFC425,color:#1B1B1F
+    style HANDLER fill:#E8F0FE,stroke:#6B9FFF,color:#1B1B1F
+    style JSONPATH fill:#F3E8FF,stroke:#A371F7,color:#1B1B1F
+          </div>
+          <div class="diagram-out" id="out-main"></div>
+        </div>
+        <div class="callout">
+          <strong>Route to Azure:</strong> send header <code>X-Gateway-Route: azure</code>.
+          Without it, tenant <code>acme</code> defaults to route <code>premium</code> (OpenAI).
+        </div>
+      </div>
+
+      <!-- STREAMING -->
+      <div class="diagram-panel" id="panel-stream">
+        <div class="diagram-frame">
+          <div class="mermaid-src" id="src-stream">
+flowchart TB
+    CLIENT(["CLIENT\ncurl -N · stream: true"])
+
+    subgraph GATEWAY["Gateway"]
+        GS["CompleteStream"]
+        RES["Same resolution as Complete\ntenant · route · creds"]
+        GS --> RES
+    end
+
+    subgraph PROV["Provider"]
+        PS["Stream with stream:true"]
+        DS["httpx.DoStream\nraw SSE body"]
+        PS --> DS
+    end
+
+    subgraph HANDLER["Handler SSE path"]
+        HD["Set SSE headers"]
+        CP["audit.CopyStream\nflush each chunk"]
+        HD --> CP
+    end
+
+    OUT(["CLIENT receives\nlive SSE chunks"])
+
+    CLIENT --> GATEWAY --> PROV --> HANDLER --> OUT
+
+    CP --> U1["audit · usage_reconciled"]
+    CP --> U2{"clean end?"}
+    U2 -->|yes| U3["audit · stream_completed"]
+    U2 -->|no| U4["audit · stream_aborted"]
+
+    CANCEL["Client disconnect\ncancels context"]
+    CANCEL -.-> DS
+
+    style CLIENT fill:#FDEBD9,stroke:#F47920,stroke-width:2px,color:#1B1B1F
+    style OUT fill:#E1F0E6,stroke:#2F8F5B,stroke-width:2px,color:#1B1B1F
+    style GATEWAY fill:#F3E8FF,stroke:#A371F7,color:#1B1B1F
+    style PROV fill:#E0F2F1,stroke:#26A69A,color:#1B1B1F
+    style HANDLER fill:#E8F0FE,stroke:#6B9FFF,color:#1B1B1F
+          </div>
+          <div class="diagram-out" id="out-stream"></div>
+        </div>
+        <div class="callout">
+          <strong>Anthropic routes</strong> return provider-native SSE events (not OpenAI chunk shape).
+          OpenAI and Azure inject <code>stream_options.include_usage</code> for token counts.
+        </div>
+      </div>
+
+      <!-- STARTUP -->
+      <div class="diagram-panel" id="panel-boot">
+        <div class="diagram-frame">
+          <div class="mermaid-src" id="src-boot">
+flowchart LR
+    MAIN(["main.go"]) --> APP["app.New"]
+
+    APP --> CFG["config.Load + Validate"]
+    CFG --> KEYS["ResolveKeys\nenv API keys"]
+    KEYS --> HTTP["httpx.NewFromConfig"]
+    HTTP --> CAT["catalog.NewRegistry\n3 providers"]
+    CAT --> AUD["audit.NewLogLogger"]
+    AUD --> GW["gateway.New"]
+    GW --> RT["httptransport.NewRouter"]
+    RT --> SRV(["Listen :8081"])
+
+    style MAIN fill:#FDEBD9,stroke:#F47920,stroke-width:2px,color:#1B1B1F
+    style SRV fill:#E1F0E6,stroke:#2F8F5B,stroke-width:2px,color:#1B1B1F
+          </div>
+          <div class="diagram-out" id="out-boot"></div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><span class="legend-swatch" style="background:#FDEBD9"></span> Entry / exit</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#FFF4CC"></span> Middleware</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#E8F0FE"></span> Handler</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#F3E8FF"></span> Gateway</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#E0F2F1"></span> Provider</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#E1F0E6"></span> Success response</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Agent-Smith · Week 05</span>
+    <span class="eyebrow">make run · make curl-stream · X-Gateway-Route: azure</span>
+  </footer>
+</div>
+
+<div id="toast">Downloaded</div>
+
+<script>
+const panels = ['main', 'stream', 'boot'];
+let activePanel = 'main';
+const rendered = {};
+
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  themeVariables: {
+    fontFamily: 'Manrope, system-ui, sans-serif',
+    fontSize: '13px',
+    primaryColor: '#E8F0FE',
+    primaryBorderColor: '#6B9FFF',
+    primaryTextColor: '#1B1B1F',
+    secondaryColor: '#F3E8FF',
+    secondaryBorderColor: '#A371F7',
+    tertiaryColor: '#FFF4CC',
+    lineColor: '#C4B5A0',
+    edgeLabelBackground: '#FFFFFF',
+  },
+  flowchart: { curve: 'basis', padding: 16, htmlLabels: true, nodeSpacing: 40, rankSpacing: 50 }
+});
+
+async function renderPanel(name) {
+  if (rendered[name]) return;
+  const src = document.getElementById('src-' + name);
+  const out = document.getElementById('out-' + name);
+  if (!src || !out) return;
+  try {
+    const { svg } = await mermaid.render('mm-' + name, src.textContent.trim());
+    out.innerHTML = svg;
+    rendered[name] = true;
+  } catch (e) {
+    out.innerHTML = '<div class="render-error">' + e.message + '</div>';
+  }
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    activePanel = tab.dataset.panel;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+    document.querySelectorAll('.diagram-panel').forEach(p => {
+      p.classList.toggle('active', p.id === 'panel-' + activePanel);
+    });
+    renderPanel(activePanel);
+  });
+});
+
+renderPanel('main');
+
+function getSVG() {
+  const svg = document.querySelector('#out-' + activePanel + ' svg');
+  if (!svg) return null;
+  const clone = svg.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.style.background = '#FDFBF7';
+  return new XMLSerializer().serializeToString(clone);
+}
+
+function downloadSVG() {
+  const s = getSVG(); if (!s) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([s], {type:'image/svg+xml'}));
+  a.download = 'agent-smith-' + activePanel + '.svg';
+  a.click();
+  document.getElementById('toast').classList.add('show');
+  setTimeout(() => document.getElementById('toast').classList.remove('show'), 2000);
+}
+
+function downloadPNG() {
+  const svg = document.querySelector('#out-' + activePanel + ' svg');
+  const s = getSVG(); if (!svg || !s) return;
+  const scale = 2;
+  const c = document.createElement('canvas');
+  const r = svg.getBoundingClientRect();
+  c.width = r.width * scale; c.height = r.height * scale;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#FDFBF7'; ctx.fillRect(0,0,c.width,c.height);
+  const img = new Image();
+  img.onload = () => {
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const a = document.createElement('a');
+    a.download = 'agent-smith-' + activePanel + '.png';
+    a.href = c.toDataURL('image/png'); a.click();
+    document.getElementById('toast').classList.add('show');
+    setTimeout(() => document.getElementById('toast').classList.remove('show'), 2000);
+  };
+  img.src = URL.createObjectURL(new Blob([s], {type:'image/svg+xml'}));
+}
+</script>
+</body>
+</html>
